@@ -1,0 +1,6 @@
+2026-11-18 08:00:00;192.168.1.10;ERROR;Echec de connexion SSH
+2026-11-18 09:00:00;10.0.0.1;INFO;Connexion reussie
+2026-11-18 09:30:00;172.16.0.5;WARNING;Tentative de connexion suspecte
+2026-11-18 10:00:00;192.168.1.10;CRITICAL;Alerte de securite majeure
+2026-11-18 10:30:00;192.168.1.20;ERROR;Echec de connexion SSH
+2026-11-18 11:00:00;10.0.0.1;INFO;Deconnexion utilisateur

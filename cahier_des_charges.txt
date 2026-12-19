@@ -1,0 +1,208 @@
+CAHIER DES CHARGES : GESTIONNAIRE DE LOGS DE SECURITE
+=====================================================
+
+Realise par : KANZARI Oussema et KALAI Roua
+Classe      : B
+Periode     : 08/11/2026 - 04/01/2027
+
+
+TABLE DES MATIERES
+------------------
+ 1. Presentation du projet
+ 2. Objectifs
+ 3. Perimetre
+ 4. Format des donnees
+ 5. Structures de donnees
+ 6. Exigences fonctionnelles
+ 7. Exigences techniques
+ 8. Gestion des erreurs
+ 9. Architecture modulaire
+10. Menu principal
+11. Repartition des taches
+12. Planning previsionnel
+13. Livrables
+14. Criteres de validation et jeu de tests
+
+
+1. PRESENTATION DU PROJET
+-------------------------
+Le projet consiste a developper en langage C une application console de
+gestion et d'analyse de journaux (logs) de securite. Le programme charge un
+fichier de logs, permet de le consulter, de le modifier, de le filtrer, de le
+trier, puis de detecter automatiquement des comportements suspects (par
+exemple plusieurs echecs de connexion depuis la meme adresse IP). Les donnees
+sont sauvegardees dans des fichiers pour etre rechargees plus tard.
+
+
+2. OBJECTIFS
+------------
+- Consolider la maitrise du langage C (structures, pointeurs, allocation
+  dynamique, fichiers, modularite).
+- Mettre en pratique les structures de donnees vues en cours : liste chainee
+  et tableau dynamique.
+- Realiser un outil coherent avec le domaine de la cybersecurite (analyse de
+  logs, notion de SOC).
+- Produire un programme compilable, fonctionnel et robuste face aux erreurs
+  de saisie.
+
+
+3. PERIMETRE
+------------
+- Inclus : gestion d'une collection de logs en memoire, recherche, tri,
+  statistiques, detection d'IP suspectes, export d'un rapport d'alertes.
+- Hors perimetre : interface graphique, connexion reseau, analyse temps reel,
+  chiffrement serieux, base de donnees.
+
+
+4. FORMAT DES DONNEES
+---------------------
+Chaque ligne du fichier de logs represente une entree avec le separateur ;
+
+    date;ip;niveau;message
+    Exemple : 2026-11-18 10:42:15;192.168.1.10;ERROR;Echec de connexion SSH
+
++---------+------------------------------+----------------------------------+
+| Champ   | Description                  | Contrainte                       |
++---------+------------------------------+----------------------------------+
+| date    | date et heure de l'evenement | format AAAA-MM-JJ HH:MM:SS       |
+| ip      | adresse IPv4 source          | 4 octets entre 0 et 255          |
+| niveau  | gravite                      | INFO, WARNING, ERROR ou CRITICAL |
+| message | description de l'evenement   | 100 caracteres maximum, sans ;   |
++---------+------------------------------+----------------------------------+
+
+
+5. STRUCTURES DE DONNEES
+------------------------
+typedef struct {
+    char date[20];
+    char ip[16];
+    char niveau[10];
+    char message[100];
+} Log;
+
+typedef struct Maillon {
+    Log donnee;
+    struct Maillon *suivant;
+} Maillon;
+
+typedef struct {
+    char ip[16];
+    int nb_echecs;
+} StatIP;
+
+La liste chainee (Maillon) stocke l'ensemble des logs en memoire.
+Un tableau dynamique de StatIP (malloc / realloc) sert aux statistiques et a
+la detection des IP suspectes.
+
+
+6. EXIGENCES FONCTIONNELLES
+---------------------------
+F1  Chargement        Lire un fichier de logs et remplir la liste chainee, en
+                      ignorant les lignes mal formees avec un message.
+F2  Affichage         Afficher tous les logs sous forme de tableau lisible,
+                      avec numero de ligne.
+F3  Ajout             Ajouter un nouveau log saisi par l'utilisateur, avec
+                      validation des champs.
+F4  Recherche         Rechercher par adresse IP, par niveau, par mot-cle du
+                      message ou par plage de dates.
+F5  Tri               Trier par date, par IP ou par niveau, en ordre croissant
+                      ou decroissant.
+F6  Statistiques      Nombre de logs par niveau, nombre d'IP distinctes, IP la
+                      plus active.
+F7  Detection         Lister les IP depassant un seuil N d'echecs (ERROR ou
+                      CRITICAL) saisi par l'utilisateur.
+F8  Export des alertes  Ecrire un rapport des IP suspectes dans un fichier
+                      texte.
+F9  Sauvegarde        Enregistrer la liste courante dans un fichier de logs,
+                      rechargeable ensuite.
+
+
+7. EXIGENCES TECHNIQUES
+-----------------------
+- Programme modulaire : plusieurs fichiers .c et .h, avec protections contre
+  l'inclusion multiple (#ifndef).
+- Fonctions avec parametres et valeurs de retour adaptes, main() limite a
+  l'appel du menu.
+- Menu principal iteratif (boucle jusqu'a l'option << Quitter >>).
+- Aucune fuite memoire : chaque malloc est libere (verification conseillee
+  avec valgrind).
+- Un Makefile fourni pour compiler le projet.
+
+
+8. GESTION DES ERREURS
+----------------------
+- Fichier introuvable ou impossible a ouvrir ou a ecrire : message clair,
+  retour au menu.
+- Ligne du fichier mal formee : ignoree et signalee.
+- IP, date ou niveau invalide a la saisie : nouvelle demande.
+- Saisie non numerique dans le menu : lecture avec fgets puis conversion
+  controlee.
+- Echec d'allocation (malloc ou realloc retourne NULL) : arret propre du
+  traitement.
+- Operations sur une liste vide : message d'information.
+
+
+9. ARCHITECTURE MODULAIRE
+-------------------------
+log.h / log.c              structures, creation, ajout, liberation de la liste
+fichier.h / fichier.c      chargement, sauvegarde, export du rapport d'alertes
+recherche.h / recherche.c  recherches par IP, niveau, mot-cle, dates
+tri.h / tri.c              tris de la liste chainee
+analyse.h / analyse.c      statistiques et detection des IP suspectes
+saisie.h / saisie.c        lecture securisee et validation des champs
+menu.h / menu.c            affichage du menu et dispatch des options
+main.c                     point d'entree
+Makefile                   compilation
+logs_exemple.txt           jeu de donnees de test
+
+
+10. MENU PRINCIPAL
+------------------
+1. Charger un fichier de logs
+2. Afficher tous les logs
+3. Ajouter un log
+4. Rechercher (IP / niveau / mot-cle / dates)
+5. Trier (date / IP / niveau)
+6. Statistiques
+7. Detecter les IP suspectes
+8. Exporter le rapport d'alertes
+9. Quitter
+
+
+11. REPARTITION DES TACHES
+--------------------------
+Membre 1            log.c, fichier.c
+Membre 2            recherche.c, tri.c
+En binome partage   analyse.c, saisie.c, menu.c, Makefile
+
+Toute la partie integration, tests et rapport est realisee en commun.
+
+
+12. PLANNING PREVISIONNEL
+-------------------------
+Semaine 1   choix du sujet, cahier des charges, chargement et sauvegarde
+Semaine 2   Liste chainee, ajout, recherche, tri
+Semaine 3   statistiques, detection, export, gestion des erreurs
+Semaine 4   tests, correction des bugs
+
+
+13. LIVRABLES
+-------------
+- Le code source complet (.c, .h) et le Makefile.
+- Un fichier de logs d'exemple.
+- Un code C complet et un cahier des charges.
+- Une demonstration du programme lors de la validation.
+
+
+14. CRITERES DE VALIDATION ET JEU DE TESTS
+------------------------------------------
+- Le programme compile sans erreur et sans avertissement bloquant.
+- Toutes les fonctionnalites F1 a F8 sont accessibles depuis le menu.
+- Les donnees sont bien rechargees apres une sauvegarde puis un redemarrage.
+- Les cas d'erreur sont geres : fichier absent, IP invalide, saisie
+  incorrecte, liste vide.
+- Test de detection : dans logs_exemple.txt, une IP avec 5 echecs doit etre
+  signalee pour un seuil de 3, et ne pas l'etre pour un seuil de 6.
+- Aucune fuite memoire signalee par valgrind.
+
+Fin
